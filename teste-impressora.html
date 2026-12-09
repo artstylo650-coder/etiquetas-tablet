@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1c2e">
+<title>Teste da impressora · Central de Etiquetas</title>
+<style>
+:root{
+  --bg:#f4f7fb; --surface:#fff; --surface-2:#f7f9fc; --ink:#142033; --muted:#5d6879;
+  --line:#e3e9f1; --line-strong:#cbd5e1; --accent:#1769aa; --accent-ink:#fff; --accent-soft:#e6f2fb;
+  --ok:#1d7a46; --ok-soft:#e3f4ea; --danger:#ad382b; --danger-soft:#fbe9e7; --roll:#d6dbe1;
+  --nav:#0f1c2e; --nav-ink:#f7fbff; --nav-muted:#afbed0; --shadow:0 12px 32px rgba(22,45,76,.08);
+  --ui:"Segoe UI Variable","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1520; --surface:#151f2c; --surface-2:#1b2735; --ink:#eef4fb; --muted:#a8b4c3;
+  --line:#263445; --line-strong:#3b4b5f; --accent:#72b7ef; --accent-ink:#0a2236; --accent-soft:#173651;
+  --ok:#6fd49b; --ok-soft:#163626; --danger:#f19a8e; --danger-soft:#3a1d19; --roll:#2b3a4c; --shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui);-webkit-text-size-adjust:100%}
+.top{display:flex;align-items:center;gap:12px;padding:12px 24px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--nav);color:var(--nav-ink);min-height:64px}
+.top b{font-size:17px;display:block}
+.top span{font-size:13px;color:var(--nav-muted)}
+main{max-width:760px;margin:0 auto;padding:24px 20px 48px;display:grid;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+h2{margin:0 0 6px;font-size:19px}
+.hint{margin:0 0 18px;color:var(--muted)}
+.status{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:16px;font-weight:600}
+.status svg{flex:none;width:26px;height:26px}
+.status[data-s="ok"]{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.status[data-s="erro"]{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.status small{display:block;font-weight:400;color:var(--muted)}
+.status[data-s="erro"] small{color:inherit}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:56px;padding:0 22px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation}
+button svg{width:22px;height:22px;flex:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);width:100%}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.roll{background:var(--roll);border-radius:10px;padding:14px;margin-bottom:8px}
+.roll canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#fff;border-radius:4px}
+.cap{margin:0 0 18px;font-size:14px;color:var(--muted);text-align:center}
+.done{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--accent-soft)}
+.done[hidden]{display:none}
+.done b{display:block;margin-bottom:4px}
+.done ul{margin:6px 0 0;padding-left:20px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 22px}
+summary{min-height:56px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details[open]{padding-bottom:22px}
+details ol{margin:0 0 16px;padding-left:20px}
+details li{margin-bottom:6px}
+pre{margin:14px 0 0;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;color:var(--muted)}
+.blocked{padding:16px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-weight:600}
+.blocked[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><b>Teste da impressora</b><span>Central de Etiquetas · tablet</span></div>
+</header>
+
+<main>
+  <p class="blocked" id="blocked" hidden></p>
+
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">1. Conecte a Argox</h2>
+    <p class="hint">Ligue o cabo USB na Argox e no tablet, ligue a impressora e toque no botão. Na lista, escolha a Argox e toque em <b>Permitir</b>.</p>
+    <div class="status" id="status" data-s="off" role="status" aria-live="polite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
+      <div><span id="stTitle">Impressora não conectada</span><small id="stInfo">Toque em "Conectar impressora".</small></div>
+    </div>
+    <button id="btnConnect" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6M8 5h8M9 8h6v5a3 3 0 0 1-6 0zM12 16v6"/></svg>
+      Conectar impressora
+    </button>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2">2. Imprima o teste</h2>
+    <p class="hint">Sai uma linha com 3 etiquetas de 30 × 22 mm, igual às de peça.</p>
+    <div class="roll"><canvas id="preview" width="800" height="176" aria-label="Prévia: três etiquetas com moldura e os números 1, 2 e 3"></canvas></div>
+    <p class="cap">Assim vai sair na impressora</p>
+    <button class="primary" id="btnPrint" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
+      Imprimir teste
+    </button>
+    <div class="done" id="done" hidden>
+      <b>Teste enviado para a Argox.</b>
+      Confira a etiqueta que saiu:
+      <ul>
+        <li>As 3 molduras saíram inteiras, cada uma dentro da sua etiqueta?</li>
+        <li>Os números 1, 2 e 3 estão nítidos?</li>
+      </ul>
+    </div>
+  </section>
+
+  <details id="help">
+    <summary>Não saiu nada?</summary>
+    <ol>
+      <li>A Argox está ligada, com a luz verde acesa e com etiquetas?</li>
+      <li>O cabo está bem encaixado nas duas pontas? Se usar adaptador, confira se é OTG.</li>
+      <li>Toque em "Conectar impressora" de novo.</li>
+      <li>Se ainda não sair, tente o teste só com texto. Ele ajuda a descobrir onde está o problema.</li>
+    </ol>
+    <button id="btnText" type="button" disabled>Imprimir teste só com texto</button>
+    <pre id="log" aria-label="Registro técnico"></pre>
+  </details>
+</main>
+
+<script>
+'use strict';
+/* Medidas do modelo "Peça – 3 colunas" (iguais às da versão do PC) */
+const M = { w:30, h:22, cols:3, gap:3, pw:100 };
+const DOTS = 8;                       /* Argox OS-214 plus: 203 dpi = 8 pontos por mm */
+const ARGOX_VENDOR = 0x1664;          /* visto no Windows: USB VID_1664 PID_019A */
+const ml = (M.pw - (M.cols*M.w + (M.cols-1)*M.gap)) / 2;
+
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+function log(msg){ const t = new Date().toLocaleTimeString('pt-BR'); logEl.textContent += `${t}  ${msg}\n`; logEl.scrollTop = logEl.scrollHeight; }
+
+/* ---------- desenho do teste (mesmo padrão do "Imprimir teste…" do PC) ---------- */
+function drawTest(canvas){
+  const W = Math.round(M.pw*DOTS), H = Math.round(M.h*DOTS);
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#000'; g.strokeStyle = '#000';
+  for(let i=0; i<M.cols; i++){
+    const x0 = (ml + i*(M.w + M.gap))*DOTS;
+    const t = 0.3*DOTS;                                      /* moldura de 0,3 mm a 1 mm da borda */
+    g.lineWidth = Math.max(2, Math.round(t));
+    g.strokeRect(x0 + DOTS + g.lineWidth/2, DOTS + g.lineWidth/2, (M.w-2)*DOTS - g.lineWidth, (M.h-2)*DOTS - g.lineWidth);
+    const cx = x0 + M.w*DOTS/2;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `bold ${Math.round(11*DOTS)}px Roboto, Arial, sans-serif`;
+    g.fillText(String(i+1), cx, 9.5*DOTS);
+    g.font = `bold ${Math.round(2.6*DOTS)}px Roboto, Arial, sans-serif`;
+    g.fillText('TESTE ARGOX', cx, 18*DOTS);
+  }
+  return canvas;
+}
+
+/* ---------- 1 bit: preto se escuro, branco se claro ---------- */
+function toBits(canvas){
+  const W = canvas.width, H = canvas.height;
+  const px = canvas.getContext('2d').getImageData(0, 0, W, H).data;
+  let bpl = Math.ceil(W/8); if(bpl % 2) bpl++;               /* PCX pede número par de bytes por linha */
+  const rows = [];
+  for(let y=0; y<H; y++){
+    const row = new Uint8Array(bpl).fill(0xFF);              /* 1 = branco, 0 = preto (igual ao driver) */
+    for(let x=0; x<W; x++){
+      const k = (y*W + x)*4;
+      const lum = 0.299*px[k] + 0.587*px[k+1] + 0.114*px[k+2];
+      if(px[k+3] > 127 && lum < 128) row[x>>3] &= ~(0x80 >> (x & 7));
+    }
+    rows.push(row);
+  }
+  return {W, H, bpl, rows};
+}
+
+/* mostra na prévia exatamente os pontos que vão para a impressora */
+function paintBits(canvas, b){
+  const g = canvas.getContext('2d'), img = g.createImageData(b.W, b.H);
+  for(let y=0; y<b.H; y++) for(let x=0; x<b.W; x++){
+    const on = !(b.rows[y][x>>3] & (0x80 >> (x & 7))), k = (y*b.W + x)*4;
+    img.data[k] = img.data[k+1] = img.data[k+2] = on ? 0 : 255; img.data[k+3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+
+/* ---------- PCX 1 bit com RLE (formato que o driver da Argox manda) ---------- */
+function toPCX(b){
+  const h = new Uint8Array(128), dv = new DataView(h.buffer);
+  h[0] = 0x0A; h[1] = 5; h[2] = 1; h[3] = 1;
+  dv.setUint16(4, 0, true); dv.setUint16(6, 0, true);
+  dv.setUint16(8, b.W-1, true); dv.setUint16(10, b.H-1, true);
+  dv.setUint16(12, 300, true); dv.setUint16(14, 300, true);
+  h[19] = h[20] = h[21] = 0xFF;                               /* paleta: 0 preto, 1 branco */
+  h[65] = 1; dv.setUint16(66, b.bpl, true); dv.setUint16(68, 1, true);
+  const out = [];
+  for(const row of b.rows){
+    let i = 0;
+    while(i < row.length){
+      const v = row[i]; let n = 1;
+      while(i+n < row.length && row[i+n] === v && n < 63) n++;
+      if(n > 1 || (v & 0xC0) === 0xC0) out.push(0xC0 | n, v); else out.push(v);
+      i += n;
+    }
+  }
+  const all = new Uint8Array(128 + out.length);
+  all.set(h, 0); all.set(out, 128);
+  return all;
+}
+
+/* ---------- comandos PPLA (copiados do que o driver do Windows manda) ---------- */
+const ascii = s => Uint8Array.from(s, c => c.charCodeAt(0));
+const SETUP = '\x02n\r\n\x02M0500\r\n\x02O0220\r\n\x02V1\r\n\x02f220\r\n\x02c0000\r\n\x02e\r\n';
+function joinBytes(parts){
+  const len = parts.reduce((s, p) => s + p.length, 0), all = new Uint8Array(len);
+  let o = 0; for(const p of parts){ all.set(p, o); o += p.length; }
+  return all;
+}
+function imageJob(pcx, copies){
+  return joinBytes([
+    ascii(SETUP + '\x01D\r\n' + '\x02ICPgfx0\r'), pcx,
+    ascii('\r\n\x02L\r\nD11\r\nA2\r\n1Y1100000000000gfx0\r\n:0001\r\n' + `Q${String(copies).padStart(4,'0')}\r\nE\r\n` + '\x02xCGgfx0\r\n')
+  ]);
+}
+function textJob(){
+  /* fonte interna da impressora, sem imagem. Posição em centésimos de polegada, a partir de baixo e da esquerda */
+  const col = i => String(Math.round((ml + i*(M.w+M.gap) + 2) / 25.4 * 100)).padStart(4,'0');
+  let s = SETUP + '\x02L\r\nD11\r\n';
+  for(let i=0; i<M.cols; i++) s += `1211000` + '0040' + col(i) + `TESTE ${i+1}\r\n`;
+  return ascii(s + 'Q0001\r\nE\r\n');
+}
+
+/* ---------- USB ---------- */
+let printer = null;   /* {dev, iface, ep} */
+
+function setStatus(s, title, info){
+  const el = $('status'); el.dataset.s = s;
+  $('stTitle').textContent = title; $('stInfo').textContent = info || '';
+  const ok = s === 'ok';
+  $('btnPrint').disabled = !ok; $('btnText').disabled = !ok;
+}
+
+function nameOf(dev){ return [dev.manufacturerName, dev.productName].filter(Boolean).join(' ') || 'Impressora USB'; }
+
+async function openPrinter(dev){
+  if(!dev.opened) await dev.open();
+  if(dev.configuration === null) await dev.selectConfiguration(1);
+  for(const intf of dev.configuration.interfaces){
+    for(const alt of intf.alternates){
+      if(alt.interfaceClass !== 7 && dev.vendorId !== ARGOX_VENDOR) continue;
+      const out = alt.endpoints.find(e => e.direction === 'out' && e.type === 'bulk');
+      if(!out) continue;
+      if(!intf.claimed) await dev.claimInterface(intf.interfaceNumber);
+      if(alt.alternateSetting) await dev.selectAlternateInterface(intf.interfaceNumber, alt.alternateSetting);
+      log(`Conectado: ${nameOf(dev)} (VID ${dev.vendorId.toString(16)}, PID ${dev.productId.toString(16)}), interface ${intf.interfaceNumber}, saída ${out.endpointNumber}`);
+      return {dev, iface: intf.interfaceNumber, ep: out.endpointNumber};
+    }
+  }
+  throw new Error('Este aparelho não tem saída de impressora.');
+}
+
+function explain(err){
+  const n = err && err.name, m = (err && err.message) || String(err);
+  if(n === 'NotFoundError') return 'Nenhuma impressora foi escolhida na lista.';
+  if(n === 'SecurityError' || n === 'NotAllowedError') return 'O tablet não deu permissão. Toque de novo e escolha Permitir.';
+  if(n === 'NetworkError') return 'O tablet não conseguiu falar com a impressora. Tire e coloque o cabo e tente de novo.';
+  if(n === 'InvalidStateError') return 'A impressora foi desligada ou o cabo saiu.';
+  return m;
+}
+
+async function connect(dev){
+  try{
+    printer = await openPrinter(dev);
+    setStatus('ok', 'Argox conectada', nameOf(dev));
+  }catch(err){
+    printer = null; log('Erro ao conectar: ' + (err.name || '') + ' ' + err.message);
+    setStatus('erro', 'Não foi possível conectar', explain(err));
+  }
+}
+
+async function send(bytes){
+  const CHUNK = 4096;
+  for(let o=0; o<bytes.length; o+=CHUNK){
+    const r = await printer.dev.transferOut(printer.ep, bytes.subarray(o, o+CHUNK));
+    if(r.status !== 'ok') throw new Error('Transferência interrompida (' + r.status + ')');
+  }
+  log(`Enviados ${bytes.length} bytes`);
+}
+
+async function printWith(build, button){
+  if(!printer) return;
+  button.disabled = true; $('done').hidden = true;
+  try{
+    await send(build());
+    $('done').hidden = false;
+  }catch(err){
+    log('Erro ao imprimir: ' + (err.name || '') + ' ' + err.message);
+    setStatus('erro', 'A impressão não foi enviada', explain(err));
+    printer = null;
+  }finally{
+    button.disabled = !printer;
+  }
+}
+
+/* ---------- início ---------- */
+const canvas = $('preview');
+const bits = toBits(drawTest(canvas));
+paintBits(canvas, bits);
+const pcx = toPCX(bits);
+log(`Imagem de teste: ${bits.W} × ${bits.H} pontos, ${pcx.length} bytes em PCX`);
+
+$('btnPrint').onclick = () => printWith(() => imageJob(pcx, 1), $('btnPrint'));
+$('btnText').onclick = () => printWith(textJob, $('btnText'));
+
+if(!('usb' in navigator)){
+  const why = !window.isSecureContext
+    ? 'Esta página precisa ser aberta por um endereço seguro (https://) para falar com a impressora.'
+    : 'Abra esta página no Google Chrome do tablet. Este navegador não fala com impressoras USB.';
+  $('blocked').textContent = why; $('blocked').hidden = false;
+  $('btnConnect').disabled = true;
+  setStatus('erro', 'Este navegador não serve', why);
+  log('WebUSB indisponível. Contexto seguro: ' + window.isSecureContext);
+}else{
+  $('btnConnect').onclick = async () => {
+    try{
+      const dev = await navigator.usb.requestDevice({filters:[{vendorId: ARGOX_VENDOR}, {classCode: 7}]});
+      await connect(dev);
+    }catch(err){
+      if(err.name === 'NotFoundError'){ log('Lista fechada sem escolher.'); if(!printer) setStatus('off', 'Impressora não conectada', explain(err)); }
+      else { log('Erro: ' + err.name + ' ' + err.message); setStatus('erro', 'Não foi possível conectar', explain(err)); }
+    }
+  };
+  navigator.usb.addEventListener('connect', e => { log('Cabo ligado: ' + nameOf(e.device)); connect(e.device); });
+  navigator.usb.addEventListener('disconnect', e => {
+    if(printer && e.device === printer.dev){ printer = null; setStatus('off', 'Impressora desconectada', 'Ligue o cabo de novo.'); log('Cabo desligado.'); }
+  });
+  navigator.usb.getDevices().then(list => {
+    const dev = list.find(d => d.vendorId === ARGOX_VENDOR) || list[0];
+    if(dev){ log('Impressora já permitida antes, conectando…'); connect(dev); }
+  });
+}
+
+/* para conferência no PC */
+window.__teste = { bits, pcx, imageJob, textJob };
+</script>
+</body>
+</html>
