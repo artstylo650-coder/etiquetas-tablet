@@ -29,8 +29,13 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border-radius:12px;min-height:48px;padding:0 18px;border:1px solid var(--line-strong);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation}
 button svg{width:22px;height:22px;flex:none}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+button:focus-visible,input:focus-visible,.filebtn:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
 .primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button,.filebtn{transition:transform .12s ease,background-color .15s ease,opacity .15s ease}
+button:active:not(:disabled),.filebtn:active{transform:scale(.97)}
+input{transition:border-color .15s ease}
+input:focus{border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* topo */
 .top{display:flex;align-items:center;gap:12px;padding:10px 20px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--nav);color:var(--nav-ink);min-height:64px;position:sticky;top:0;z-index:5}
@@ -62,11 +67,10 @@ h2{margin:0 0 14px;font-size:17px}
 .field input.up{text-transform:uppercase}
 
 /* bloco 2: quantidade */
-
-.step{display:flex;align-items:center;flex:none;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
-.step button{min-height:56px;min-width:60px;padding:0;border:0;border-radius:0;font-size:26px;font-weight:500}
+.step{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
+.step button{min-height:56px;min-width:64px;padding:0;border:0;border-radius:0;font-size:26px;font-weight:500}
+.step button:active:not(:disabled){transform:none;background:var(--accent-soft)}
 .step input{width:96px;min-height:56px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:22px;font-weight:700;background:var(--surface-2);font-variant-numeric:tabular-nums}
-.step{display:inline-flex}
 .qtyinfo{margin:12px 0 0;color:var(--muted)}
 
 /* bloco 3: prévia */
@@ -77,12 +81,14 @@ h2{margin:0 0 14px;font-size:17px}
 /* ação */
 .action button.big{width:100%;min-height:64px;font-size:19px}
 .notice{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:15px}
-.result{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}
+.result{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-weight:600;animation:aparece .2s ease}
+@keyframes aparece{from{opacity:0;transform:translateY(-4px)}}
 .result[data-s="ok"]{background:var(--ok-soft);color:var(--ok)}
 .result[data-s="erro"]{background:var(--danger-soft);color:var(--danger)}
 
 /* ajustes */
 dialog{border:0;padding:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog[open]{animation:aparece .2s ease}
 dialog::backdrop{background:rgba(6,14,26,.55)}
 .dhead{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
 .dhead h2{flex:1;margin:0}
@@ -90,13 +96,13 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
 .dbody .card h3{margin:0 0 4px;font-size:16px}
 .dbody .card p{margin:0 0 14px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.meas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.meas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
 .meas fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0}
 .meas legend{font-weight:600;font-size:14px;padding:0 4px}
 .meas label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:15px}
 .meas input{width:92px;min-height:48px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);text-align:center;font-size:18px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
-
+.filebtn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--accent);font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -175,11 +181,11 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
           <label>Esquerda <input id="mL1" inputmode="decimal"></label>
           <label>Direita <input id="mR1" inputmode="decimal"></label>
         </fieldset>
-        <fieldset><legend>Coluna 3</legend>
+        <fieldset><legend>Última coluna</legend>
           <label>Esquerda <input id="mLN" inputmode="decimal"></label>
           <label>Direita <input id="mRN" inputmode="decimal"></label>
         </fieldset>
-        <fieldset><legend>Coluna 1</legend>
+        <fieldset><legend>Altura (coluna 1)</legend>
           <label>Em cima <input id="mT" inputmode="decimal"></label>
           <label>Embaixo <input id="mB" inputmode="decimal"></label>
         </fieldset>
@@ -194,7 +200,7 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
     <section class="card">
       <h3>Modelos</h3>
       <p class="muted" id="ajModelo">Usando o modelo padrão (30 × 22 mm).</p>
-      <label class="primary" for="fileModelos" style="display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:600;cursor:pointer">Carregar modelos do PC…</label>
+      <label class="primary filebtn" for="fileModelos">Carregar modelos do PC…</label>
       <input type="file" id="fileModelos" accept=".json,application/json" hidden>
     </section>
   </div>
