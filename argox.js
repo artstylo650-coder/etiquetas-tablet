@@ -59,8 +59,9 @@ const Argox = (() => {
     return `\x02n\r\n\x02M0500\r\n\x02O0220\r\n\x02V0\r\n\x02f${f}\r\n\x02c0000\r\n\x02e\r\n`;
   }
   /* A imagem da fileira vai uma vez só. Cada fileira é uma etiqueta própria com Q0001, como o driver do PC faz
-     página por página. Com Q maior que 1 a Argox redesenha as cópias depois: como a imagem já tinha sido
-     apagada (xCG no fim), só a 1ª fileira saía e as outras vinham em branco. A imagem é apagada uma vez, no fim. */
+     página por página. Não usar Q maior que 1: com a parada (f) maior que o início (O0220), a Argox leva a cópia
+     até a saída e começa a próxima 3 etiquetas depois (6 etiquetas = fileira, 3 em branco, fileira).
+     Etiquetas separadas voltam o papel certo antes de imprimir. A imagem é apagada uma vez, no fim. */
   const MAX_DOTS = 832;        /* cabeça de 104 mm: o que passar disso a Argox não imprime */
   function job(canvas, fileiras, saidaMm){
     if(canvas.width > MAX_DOTS){
