@@ -108,7 +108,7 @@ pre{margin:14px 0 0;padding:12px;border-radius:10px;background:var(--surface-2);
   <details id="help">
     <summary>Não saiu nada?</summary>
     <ol>
-      <li>A Argox está ligada, com a luz verde acesa e com etiquetas?</li>
+      <li>A Argox está ligada, com a luz verde acesa e com etiquetas? Se a luz estiver piscando, desligue e ligue a impressora.</li>
       <li>O cabo está bem encaixado nas duas pontas? Se usar adaptador, confira se é OTG.</li>
       <li>Toque em "Conectar impressora" de novo.</li>
       <li>Se ainda não sair, tente o teste só com texto. Ele ajuda a descobrir onde está o problema.</li>
@@ -206,7 +206,10 @@ function toPCX(b){
 
 /* ---------- comandos PPLA (copiados do que o driver do Windows manda) ---------- */
 const ascii = s => Uint8Array.from(s, c => c.charCodeAt(0));
-const SETUP = '\x02n\r\n\x02M0500\r\n\x02O0220\r\n\x02V1\r\n\x02f220\r\n\x02c0000\r\n\x02e\r\n';
+/* V0 = sem cortador. O driver do PC manda V1 (cortador ligado) e ":0001" (cortar a cada etiqueta);
+   na Argox sem cortador isso empurra uma etiqueta a mais e deixa a luz piscando em erro. */
+const VERSAO = 2;
+const SETUP = '\x02n\r\n\x02M0500\r\n\x02O0220\r\n\x02V0\r\n\x02f220\r\n\x02c0000\r\n\x02e\r\n';
 function joinBytes(parts){
   const len = parts.reduce((s, p) => s + p.length, 0), all = new Uint8Array(len);
   let o = 0; for(const p of parts){ all.set(p, o); o += p.length; }
@@ -215,7 +218,7 @@ function joinBytes(parts){
 function imageJob(pcx, copies){
   return joinBytes([
     ascii(SETUP + '\x01D\r\n' + '\x02ICPgfx0\r'), pcx,
-    ascii('\r\n\x02L\r\nD11\r\nA2\r\n1Y1100000000000gfx0\r\n:0001\r\n' + `Q${String(copies).padStart(4,'0')}\r\nE\r\n` + '\x02xCGgfx0\r\n')
+    ascii('\r\n\x02L\r\nD11\r\nA2\r\n1Y1100000000000gfx0\r\n' + `Q${String(copies).padStart(4,'0')}\r\nE\r\n` + '\x02xCGgfx0\r\n')
   ]);
 }
 function textJob(){
@@ -303,7 +306,7 @@ const canvas = $('preview');
 const bits = toBits(drawTest(canvas));
 paintBits(canvas, bits);
 const pcx = toPCX(bits);
-log(`Imagem de teste: ${bits.W} × ${bits.H} pontos, ${pcx.length} bytes em PCX`);
+log(`Versão ${VERSAO} · imagem de teste: ${bits.W} × ${bits.H} pontos, ${pcx.length} bytes em PCX`);
 
 $('btnPrint').onclick = () => printWith(() => imageJob(pcx, 1), $('btnPrint'));
 $('btnText').onclick = () => printWith(textJob, $('btnText'));
