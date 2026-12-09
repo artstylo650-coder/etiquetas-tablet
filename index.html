@@ -41,7 +41,6 @@ input:focus{border-color:var(--accent)}
 .top{display:flex;align-items:center;gap:12px;padding:10px 20px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--nav);color:var(--nav-ink);min-height:64px;position:sticky;top:0;z-index:5}
 .brand{flex:1;min-width:0}
 .brand b{display:block;font-size:17px}
-.brand span{display:block;font-size:13px;color:var(--nav-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top button{background:transparent;color:var(--nav-ink);border-color:rgba(255,255,255,.3);font-size:15px}
 .chip[data-s="ok"]{border-color:transparent;background:rgba(111,212,155,.16);color:#9fe6bd}
 .chip[data-s="erro"]{border-color:transparent;background:rgba(241,154,142,.18);color:#ffc2b8}
@@ -75,7 +74,7 @@ h2{margin:0 0 14px;font-size:17px}
 
 /* bloco 3: prévia */
 .roll{background:var(--roll);border-radius:12px;padding:16px}
-.roll canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.roll canvas{display:block;width:100%;height:auto}
 .cap{margin:10px 0 0;font-size:14px;color:var(--muted);text-align:center}
 
 /* ação */
@@ -107,7 +106,7 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>Central de Etiquetas</b><span id="modelName">Peça – 3 colunas · 30 × 22 mm</span></div>
+  <div class="brand"><b>Central de Etiquetas</b></div>
   <button class="chip" id="printerChip" type="button" data-s="off">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
     <span id="printerText">Conectar impressora</span>
@@ -146,7 +145,7 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
   </section>
 
   <section class="action">
-    <p class="notice" id="defaultNotice">Medidas padrão de 30 × 22 mm. Para sair alinhado, carregue os seus modelos do PC em Ajustes.</p>
+    <p class="notice" id="defaultNotice">Medidas padrão. Para sair alinhado, carregue os seus modelos do PC em Ajustes.</p>
     <button class="primary big" id="btnPrint" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
       <span id="printText">Imprimir 30 etiquetas</span>

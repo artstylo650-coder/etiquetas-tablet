@@ -158,7 +158,6 @@ function redraw(){
 /* ---------- tela ---------- */
 function render(){
   const m = pm();
-  $('modelName').textContent = `${m.name} · ${sizeTxt(m)}`;
   const box = $('models');
   box.hidden = state.models.length < 2; box.innerHTML = '';
   state.models.forEach(x => {
