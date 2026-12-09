@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1c2e">
-<title>Teste da impressora · Central de Etiquetas</title>
+<title>Central de Etiquetas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -12,380 +12,192 @@
 :root{
   --bg:#f4f7fb; --surface:#fff; --surface-2:#f7f9fc; --ink:#142033; --muted:#5d6879;
   --line:#e3e9f1; --line-strong:#cbd5e1; --accent:#1769aa; --accent-ink:#fff; --accent-soft:#e6f2fb;
-  --ok:#1d7a46; --ok-soft:#e3f4ea; --danger:#ad382b; --danger-soft:#fbe9e7; --roll:#d6dbe1;
-  --nav:#0f1c2e; --nav-ink:#f7fbff; --nav-muted:#afbed0; --shadow:0 12px 32px rgba(22,45,76,.08);
+  --ok:#1d7a46; --ok-soft:#e3f4ea; --danger:#ad382b; --danger-soft:#fbe9e7; --warn-soft:#fbf3df; --warn-ink:#6f520f;
+  --roll:#d6dbe1; --nav:#0f1c2e; --nav-ink:#f7fbff; --nav-muted:#afbed0; --shadow:0 12px 32px rgba(22,45,76,.08);
   --ui:"Segoe UI Variable","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0d1520; --surface:#151f2c; --surface-2:#1b2735; --ink:#eef4fb; --muted:#a8b4c3;
   --line:#263445; --line-strong:#3b4b5f; --accent:#72b7ef; --accent-ink:#0a2236; --accent-soft:#173651;
-  --ok:#6fd49b; --ok-soft:#163626; --danger:#f19a8e; --danger-soft:#3a1d19; --roll:#2b3a4c; --shadow:none;
+  --ok:#6fd49b; --ok-soft:#163626; --danger:#f19a8e; --danger-soft:#3a1d19; --warn-soft:#3a3016; --warn-ink:#f0d68a;
+  --roll:#2b3a4c; --shadow:none;
 }}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui);-webkit-text-size-adjust:100%}
-.top{display:flex;align-items:center;gap:12px;padding:12px 24px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--nav);color:var(--nav-ink);min-height:64px}
-.top>div{flex:1}
-.top b{font-size:17px;display:block}
-.top button{min-height:44px;padding:0 16px;font-size:15px;background:transparent;color:var(--nav-ink);border-color:rgba(255,255,255,.35)}
-.top button[hidden]{display:none}
-.top span{font-size:13px;color:var(--nav-muted)}
-main{max-width:760px;margin:0 auto;padding:24px 20px 48px;display:grid;gap:18px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
-h2{margin:0 0 6px;font-size:19px}
-.hint{margin:0 0 18px;color:var(--muted)}
-.status{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:16px;font-weight:600}
-.status svg{flex:none;width:26px;height:26px}
-.status[data-s="ok"]{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
-.status[data-s="erro"]{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
-.status small{display:block;font-weight:400;color:var(--muted)}
-.status[data-s="erro"] small{color:inherit}
-button{font:inherit;cursor:pointer;border-radius:12px;min-height:56px;padding:0 22px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:12px;min-height:48px;padding:0 18px;border:1px solid var(--line-strong);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation}
 button svg{width:22px;height:22px;flex:none}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);width:100%}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
-.roll{background:var(--roll);border-radius:10px;padding:14px;margin-bottom:8px}
-.roll canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#fff;border-radius:4px}
-.cap{margin:0 0 18px;font-size:14px;color:var(--muted);text-align:center}
-.adj{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
-.adj b{display:block}
-.adj small{color:var(--muted);font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:12px;padding:10px 20px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--nav);color:var(--nav-ink);min-height:64px;position:sticky;top:0;z-index:5}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:17px}
+.brand span{display:block;font-size:13px;color:var(--nav-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{background:transparent;color:var(--nav-ink);border-color:rgba(255,255,255,.3);font-size:15px}
+.chip[data-s="ok"]{border-color:transparent;background:rgba(111,212,155,.16);color:#9fe6bd}
+.chip[data-s="erro"]{border-color:transparent;background:rgba(241,154,142,.18);color:#ffc2b8}
+
+/* área de trabalho */
+.work{max-width:1240px;margin:0 auto;padding:20px;display:grid;gap:18px;
+  grid-template-columns:minmax(340px,1fr) minmax(0,1.3fr);
+  grid-template-areas:"fields preview" "qty preview" "action preview"; align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.fields{grid-area:fields}.qty{grid-area:qty}.preview{grid-area:preview}.action{grid-area:action}
+@media (max-width:900px){.work{grid-template-columns:minmax(0,1fr);grid-template-areas:"fields" "qty" "preview" "action"}}
+h2{margin:0 0 14px;font-size:17px}
+.muted{color:var(--muted)}
+
+/* bloco 1: campos */
+.models{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.models button{min-height:44px;font-size:15px}
+.models button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.field{display:block;margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;min-height:56px;padding:0 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-2);font-size:19px}
+.field input.up{text-transform:uppercase}
+
+/* bloco 2: quantidade */
+
 .step{display:flex;align-items:center;flex:none;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
-.step button{min-height:56px;min-width:56px;padding:0;border:0;border-radius:0;font-size:24px;font-weight:500}
-.step output{min-width:76px;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
-.done{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--accent-soft)}
-.done[hidden]{display:none}
-.done b{display:block;margin-bottom:4px}
-.done ul{margin:6px 0 0;padding-left:20px}
-details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 22px}
-summary{min-height:56px;display:flex;align-items:center;font-weight:600;cursor:pointer}
-details[open]{padding-bottom:22px}
-details ol{margin:0 0 16px;padding-left:20px}
-details li{margin-bottom:6px}
-pre{margin:14px 0 0;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;color:var(--muted)}
-.blocked{padding:16px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-weight:600}
-.blocked[hidden]{display:none}
+.step button{min-height:56px;min-width:60px;padding:0;border:0;border-radius:0;font-size:26px;font-weight:500}
+.step input{width:96px;min-height:56px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:22px;font-weight:700;background:var(--surface-2);font-variant-numeric:tabular-nums}
+.step{display:inline-flex}
+.qtyinfo{margin:12px 0 0;color:var(--muted)}
+
+/* bloco 3: prévia */
+.roll{background:var(--roll);border-radius:12px;padding:16px}
+.roll canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.cap{margin:10px 0 0;font-size:14px;color:var(--muted);text-align:center}
+
+/* ação */
+.action button.big{width:100%;min-height:64px;font-size:19px}
+.notice{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:15px}
+.result{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}
+.result[data-s="ok"]{background:var(--ok-soft);color:var(--ok)}
+.result[data-s="erro"]{background:var(--danger-soft);color:var(--danger)}
+
+/* ajustes */
+dialog{border:0;padding:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(6,14,26,.55)}
+.dhead{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.dhead h2{flex:1;margin:0}
+.dbody{padding:18px;display:grid;gap:16px}
+.dbody .card h3{margin:0 0 4px;font-size:16px}
+.dbody .card p{margin:0 0 14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.meas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.meas fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0}
+.meas legend{font-weight:600;font-size:14px;padding:0 4px}
+.meas label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:15px}
+.meas input{width:92px;min-height:48px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);text-align:center;font-size:18px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+
 </style>
 </head>
 <body>
 <header class="top">
-  <div><b>Teste da impressora</b><span>Central de Etiquetas · tablet</span></div>
-  <button id="btnInstall" type="button" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-    Instalar no tablet
+  <div class="brand"><b>Central de Etiquetas</b><span id="modelName">Peça – 3 colunas · 30 × 22 mm</span></div>
+  <button class="chip" id="printerChip" type="button" data-s="off">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
+    <span id="printerText">Conectar impressora</span>
+  </button>
+  <button id="btnAjustes" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    Ajustes
   </button>
 </header>
 
-<main>
-  <p class="blocked" id="blocked" hidden></p>
-
-  <section class="card" aria-labelledby="t1">
-    <h2 id="t1">1. Conecte a Argox</h2>
-    <p class="hint">Ligue o cabo USB na Argox e no tablet, ligue a impressora e toque no botão. Na lista, escolha a Argox e toque em <b>Permitir</b>.</p>
-    <div class="status" id="status" data-s="off" role="status" aria-live="polite">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
-      <div><span id="stTitle">Impressora não conectada</span><small id="stInfo">Toque em "Conectar impressora".</small></div>
-    </div>
-    <button id="btnConnect" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6M8 5h8M9 8h6v5a3 3 0 0 1-6 0zM12 16v6"/></svg>
-      Conectar impressora
-    </button>
-  </section>
-
-  <section class="card" aria-labelledby="t2">
-    <h2 id="t2">2. Imprima o teste</h2>
-    <p class="hint">Sai uma linha com 3 etiquetas de 30 × 22 mm, igual às de peça.</p>
-    <div class="roll"><canvas id="preview" width="800" height="176" aria-label="Prévia: três etiquetas com moldura e os números 1, 2 e 3"></canvas></div>
-    <p class="cap">Assim vai sair na impressora</p>
-    <div class="adj">
-      <div><b id="adjLabel">Saída da etiqueta</b><small>Quanto a etiqueta anda para fora depois de imprimir, para destacar. Se ficar para dentro, aumente.</small></div>
-      <div class="step" role="group" aria-labelledby="adjLabel">
-        <button type="button" id="saidaMenos" aria-label="Menos 1 milímetro">−</button>
-        <output id="saidaValor" aria-live="polite">13 mm</output>
-        <button type="button" id="saidaMais" aria-label="Mais 1 milímetro">+</button>
-      </div>
-    </div>
-    <button class="primary" id="btnPrint" type="button" disabled>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
-      Imprimir teste
-    </button>
-    <div class="done" id="done" hidden>
-      <b>Teste enviado para a Argox.</b>
-      Confira a etiqueta que saiu:
-      <ul>
-        <li>As 3 molduras saíram inteiras, cada uma dentro da sua etiqueta?</li>
-        <li>Os números 1, 2 e 3 estão nítidos?</li>
-      </ul>
+<main class="work">
+  <section class="card fields" aria-labelledby="hFields">
+    <h2 id="hFields">O que vai na etiqueta</h2>
+    <div class="models" id="models" hidden></div>
+    <div id="fieldList">
+      <label class="field"><span>Descrição</span><input class="up" value="CAMISA POLO"></label>
+      <label class="field"><span>Tamanho</span><input class="up" value="GG"></label>
+      <label class="field"><span>Referência</span><input class="up" value="1042"></label>
     </div>
   </section>
 
-  <details id="help">
-    <summary>Não saiu nada?</summary>
-    <ol>
-      <li>A Argox está ligada, com a luz verde acesa e com etiquetas? Se a luz estiver piscando, desligue e ligue a impressora.</li>
-      <li>O cabo está bem encaixado nas duas pontas? Se usar adaptador, confira se é OTG.</li>
-      <li>Toque em "Conectar impressora" de novo.</li>
-      <li>Se ainda não sair, tente o teste só com texto. Ele ajuda a descobrir onde está o problema.</li>
-    </ol>
-    <button id="btnText" type="button" disabled>Imprimir teste só com texto</button>
-    <pre id="log" aria-label="Registro técnico"></pre>
-  </details>
+  <section class="card qty" aria-labelledby="hQty">
+    <h2 id="hQty">Quantas etiquetas</h2>
+    <div class="step" role="group" aria-labelledby="hQty">
+      <button type="button" id="qMenos" aria-label="Menos 3">−</button>
+      <input id="qtd" inputmode="numeric" aria-label="Quantidade" value="30">
+      <button type="button" id="qMais" aria-label="Mais 3">+</button>
+    </div>
+    <p class="qtyinfo" id="qtyInfo">30 etiquetas = 10 fileiras completas</p>
+  </section>
+
+  <section class="card preview" aria-labelledby="hPrev">
+    <h2 id="hPrev">Como vai sair</h2>
+    <div class="roll"><canvas id="prev" width="800" height="176" aria-label="Prévia de uma fileira de etiquetas"></canvas></div>
+    <p class="cap" id="prevCap">Uma fileira · 3 etiquetas de 30 × 22 mm</p>
+  </section>
+
+  <section class="action">
+    <p class="notice" id="defaultNotice">Medidas padrão de 30 × 22 mm. Para sair alinhado, carregue os seus modelos do PC em Ajustes.</p>
+    <button class="primary big" id="btnPrint" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
+      <span id="printText">Imprimir 30 etiquetas</span>
+    </button>
+    <p class="result" id="result" role="status" aria-live="polite" hidden></p>
+  </section>
 </main>
 
-<script>
-'use strict';
-/* Medidas do modelo "Peça – 3 colunas" (iguais às da versão do PC) */
-const M = { w:30, h:22, cols:3, gap:3, pw:100 };
-const DOTS = 8;                       /* Argox OS-214 plus: 203 dpi = 8 pontos por mm */
-const ARGOX_VENDOR = 0x1664;          /* visto no Windows: USB VID_1664 PID_019A */
-const ml = (M.pw - (M.cols*M.w + (M.cols-1)*M.gap)) / 2;
+<dialog id="ajustes" aria-labelledby="hAjustes">
+  <div class="dhead">
+    <h2 id="hAjustes">Ajustes</h2>
+    <button type="button" id="fecharAjustes">Fechar</button>
+  </div>
+  <div class="dbody">
+    <section class="card">
+      <div class="row">
+        <div><h3 id="hSaida">Saída da etiqueta</h3><p class="muted">Quanto a etiqueta anda para fora depois de imprimir, para destacar.</p></div>
+        <div class="step" role="group" aria-labelledby="hSaida">
+          <button type="button" id="saidaMenos" aria-label="Menos 1 milímetro">−</button>
+          <input id="saidaValor" readonly aria-label="Saída em milímetros" value="24 mm">
+          <button type="button" id="saidaMais" aria-label="Mais 1 milímetro">+</button>
+        </div>
+      </div>
+    </section>
 
-const $ = id => document.getElementById(id);
-const logEl = $('log');
-function log(msg){ const t = new Date().toLocaleTimeString('pt-BR'); logEl.textContent += `${t}  ${msg}\n`; logEl.scrollTop = logEl.scrollHeight; }
+    <section class="card">
+      <h3>Posição das colunas</h3>
+      <p class="muted">Imprima o teste. Ele sai com uma moldura a 1 mm da borda de cada etiqueta. Meça com a régua, em mm, a distância da borda da etiqueta até a moldura.</p>
+      <button type="button" id="btnTeste">Imprimir teste de posição</button>
+      <div class="meas">
+        <fieldset><legend>Coluna 1</legend>
+          <label>Esquerda <input id="mL1" inputmode="decimal"></label>
+          <label>Direita <input id="mR1" inputmode="decimal"></label>
+        </fieldset>
+        <fieldset><legend>Coluna 3</legend>
+          <label>Esquerda <input id="mLN" inputmode="decimal"></label>
+          <label>Direita <input id="mRN" inputmode="decimal"></label>
+        </fieldset>
+        <fieldset><legend>Coluna 1</legend>
+          <label>Em cima <input id="mT" inputmode="decimal"></label>
+          <label>Embaixo <input id="mB" inputmode="decimal"></label>
+        </fieldset>
+      </div>
+      <div class="btns">
+        <button class="primary" type="button" id="btnAplicar">Aplicar correção</button>
+        <button type="button" id="btnZerar">Zerar ajuste</button>
+      </div>
+      <p class="muted" id="calRes" role="status" aria-live="polite"></p>
+    </section>
 
-/* ---------- desenho do teste (mesmo padrão do "Imprimir teste…" do PC) ---------- */
-function drawTest(canvas){
-  const W = Math.round(M.pw*DOTS), H = Math.round(M.h*DOTS);
-  canvas.width = W; canvas.height = H;
-  const g = canvas.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#000'; g.strokeStyle = '#000';
-  for(let i=0; i<M.cols; i++){
-    const x0 = (ml + i*(M.w + M.gap))*DOTS;
-    const t = 0.3*DOTS;                                      /* moldura de 0,3 mm a 1 mm da borda */
-    g.lineWidth = Math.max(2, Math.round(t));
-    g.strokeRect(x0 + DOTS + g.lineWidth/2, DOTS + g.lineWidth/2, (M.w-2)*DOTS - g.lineWidth, (M.h-2)*DOTS - g.lineWidth);
-    const cx = x0 + M.w*DOTS/2;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `bold ${Math.round(11*DOTS)}px Roboto, Arial, sans-serif`;
-    g.fillText(String(i+1), cx, 9.5*DOTS);
-    g.font = `bold ${Math.round(2.6*DOTS)}px Roboto, Arial, sans-serif`;
-    g.fillText('TESTE ARGOX', cx, 18*DOTS);
-  }
-  return canvas;
-}
-
-/* ---------- 1 bit: preto se escuro, branco se claro ---------- */
-function toBits(canvas){
-  const W = canvas.width, H = canvas.height;
-  const px = canvas.getContext('2d').getImageData(0, 0, W, H).data;
-  let bpl = Math.ceil(W/8); if(bpl % 2) bpl++;               /* PCX pede número par de bytes por linha */
-  const rows = [];
-  for(let y=0; y<H; y++){
-    const row = new Uint8Array(bpl).fill(0xFF);              /* 1 = branco, 0 = preto (igual ao driver) */
-    for(let x=0; x<W; x++){
-      const k = (y*W + x)*4;
-      const lum = 0.299*px[k] + 0.587*px[k+1] + 0.114*px[k+2];
-      if(px[k+3] > 127 && lum < 128) row[x>>3] &= ~(0x80 >> (x & 7));
-    }
-    rows.push(row);
-  }
-  return {W, H, bpl, rows};
-}
-
-/* mostra na prévia exatamente os pontos que vão para a impressora */
-function paintBits(canvas, b){
-  const g = canvas.getContext('2d'), img = g.createImageData(b.W, b.H);
-  for(let y=0; y<b.H; y++) for(let x=0; x<b.W; x++){
-    const on = !(b.rows[y][x>>3] & (0x80 >> (x & 7))), k = (y*b.W + x)*4;
-    img.data[k] = img.data[k+1] = img.data[k+2] = on ? 0 : 255; img.data[k+3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-}
-
-/* ---------- PCX 1 bit com RLE (formato que o driver da Argox manda) ---------- */
-function toPCX(b){
-  const h = new Uint8Array(128), dv = new DataView(h.buffer);
-  h[0] = 0x0A; h[1] = 5; h[2] = 1; h[3] = 1;
-  dv.setUint16(4, 0, true); dv.setUint16(6, 0, true);
-  dv.setUint16(8, b.W-1, true); dv.setUint16(10, b.H-1, true);
-  dv.setUint16(12, 300, true); dv.setUint16(14, 300, true);
-  h[19] = h[20] = h[21] = 0xFF;                               /* paleta: 0 preto, 1 branco */
-  h[65] = 1; dv.setUint16(66, b.bpl, true); dv.setUint16(68, 1, true);
-  const out = [];
-  for(const row of b.rows){
-    let i = 0;
-    while(i < row.length){
-      const v = row[i]; let n = 1;
-      while(i+n < row.length && row[i+n] === v && n < 63) n++;
-      if(n > 1 || (v & 0xC0) === 0xC0) out.push(0xC0 | n, v); else out.push(v);
-      i += n;
-    }
-  }
-  const all = new Uint8Array(128 + out.length);
-  all.set(h, 0); all.set(out, 128);
-  return all;
-}
-
-/* ---------- comandos PPLA (copiados do que o driver do Windows manda) ---------- */
-const ascii = s => Uint8Array.from(s, c => c.charCodeAt(0));
-/* V0 = sem cortador. O driver do PC manda V1 (cortador ligado) e ":0001" (cortar a cada etiqueta);
-   na Argox sem cortador isso empurra uma etiqueta a mais e deixa a luz piscando em erro. */
-const VERSAO = 3;
-/* Saída: O0220 é o início da impressão (2,20 pol. depois do sensor). A parada "f" precisa ser maior
-   que isso para a etiqueta andar até a barra de destacar; antes de imprimir a próxima, a Argox volta sozinha.
-   Unidade: centésimos de polegada. f220 = para logo depois de imprimir (etiqueta fica para dentro). */
-const SAIDA_KEY = 'etiquetas-saida-mm';
-let saidaMm = (() => { const v = parseFloat(localStorage.getItem(SAIDA_KEY)); return isFinite(v) ? v : 13; })();
-const paradaF = () => String(Math.min(999, 220 + Math.round(saidaMm / 25.4 * 100))).padStart(3, '0');
-const setup = () => `\x02n\r\n\x02M0500\r\n\x02O0220\r\n\x02V0\r\n\x02f${paradaF()}\r\n\x02c0000\r\n\x02e\r\n`;
-function joinBytes(parts){
-  const len = parts.reduce((s, p) => s + p.length, 0), all = new Uint8Array(len);
-  let o = 0; for(const p of parts){ all.set(p, o); o += p.length; }
-  return all;
-}
-function imageJob(pcx, copies){
-  return joinBytes([
-    ascii(setup() + '\x01D\r\n' + '\x02ICPgfx0\r'), pcx,
-    ascii('\r\n\x02L\r\nD11\r\nA2\r\n1Y1100000000000gfx0\r\n' + `Q${String(copies).padStart(4,'0')}\r\nE\r\n` + '\x02xCGgfx0\r\n')
-  ]);
-}
-function textJob(){
-  /* fonte interna da impressora, sem imagem. Posição em centésimos de polegada, a partir de baixo e da esquerda */
-  const col = i => String(Math.round((ml + i*(M.w+M.gap) + 2) / 25.4 * 100)).padStart(4,'0');
-  let s = setup() + '\x02L\r\nD11\r\n';
-  for(let i=0; i<M.cols; i++) s += `1211000` + '0040' + col(i) + `TESTE ${i+1}\r\n`;
-  return ascii(s + 'Q0001\r\nE\r\n');
-}
-
-/* ---------- USB ---------- */
-let printer = null;   /* {dev, iface, ep} */
-
-function setStatus(s, title, info){
-  const el = $('status'); el.dataset.s = s;
-  $('stTitle').textContent = title; $('stInfo').textContent = info || '';
-  const ok = s === 'ok';
-  $('btnPrint').disabled = !ok; $('btnText').disabled = !ok;
-}
-
-function nameOf(dev){ return [dev.manufacturerName, dev.productName].filter(Boolean).join(' ') || 'Impressora USB'; }
-
-async function openPrinter(dev){
-  if(!dev.opened) await dev.open();
-  if(dev.configuration === null) await dev.selectConfiguration(1);
-  for(const intf of dev.configuration.interfaces){
-    for(const alt of intf.alternates){
-      if(alt.interfaceClass !== 7 && dev.vendorId !== ARGOX_VENDOR) continue;
-      const out = alt.endpoints.find(e => e.direction === 'out' && e.type === 'bulk');
-      if(!out) continue;
-      if(!intf.claimed) await dev.claimInterface(intf.interfaceNumber);
-      if(alt.alternateSetting) await dev.selectAlternateInterface(intf.interfaceNumber, alt.alternateSetting);
-      log(`Conectado: ${nameOf(dev)} (VID ${dev.vendorId.toString(16)}, PID ${dev.productId.toString(16)}), interface ${intf.interfaceNumber}, saída ${out.endpointNumber}`);
-      return {dev, iface: intf.interfaceNumber, ep: out.endpointNumber};
-    }
-  }
-  throw new Error('Este aparelho não tem saída de impressora.');
-}
-
-function explain(err){
-  const n = err && err.name, m = (err && err.message) || String(err);
-  if(n === 'NotFoundError') return 'Nenhuma impressora foi escolhida na lista.';
-  if(n === 'SecurityError' || n === 'NotAllowedError') return 'O tablet não deu permissão. Toque de novo e escolha Permitir.';
-  if(n === 'NetworkError') return 'O tablet não conseguiu falar com a impressora. Tire e coloque o cabo e tente de novo.';
-  if(n === 'InvalidStateError') return 'A impressora foi desligada ou o cabo saiu.';
-  return m;
-}
-
-async function connect(dev){
-  try{
-    printer = await openPrinter(dev);
-    setStatus('ok', 'Argox conectada', nameOf(dev));
-  }catch(err){
-    printer = null; log('Erro ao conectar: ' + (err.name || '') + ' ' + err.message);
-    setStatus('erro', 'Não foi possível conectar', explain(err));
-  }
-}
-
-async function send(bytes){
-  const CHUNK = 4096;
-  for(let o=0; o<bytes.length; o+=CHUNK){
-    const r = await printer.dev.transferOut(printer.ep, bytes.subarray(o, o+CHUNK));
-    if(r.status !== 'ok') throw new Error('Transferência interrompida (' + r.status + ')');
-  }
-  log(`Enviados ${bytes.length} bytes`);
-}
-
-async function printWith(build, button){
-  if(!printer) return;
-  button.disabled = true; $('done').hidden = true;
-  try{
-    await send(build());
-    $('done').hidden = false;
-  }catch(err){
-    log('Erro ao imprimir: ' + (err.name || '') + ' ' + err.message);
-    setStatus('erro', 'A impressão não foi enviada', explain(err));
-    printer = null;
-  }finally{
-    button.disabled = !printer;
-  }
-}
-
-/* ---------- início ---------- */
-const canvas = $('preview');
-const bits = toBits(drawTest(canvas));
-paintBits(canvas, bits);
-const pcx = toPCX(bits);
-log(`Versão ${VERSAO} · imagem de teste: ${bits.W} × ${bits.H} pontos, ${pcx.length} bytes em PCX`);
-
-$('btnPrint').onclick = () => printWith(() => imageJob(pcx, 1), $('btnPrint'));
-$('btnText').onclick = () => printWith(textJob, $('btnText'));
-
-function showSaida(){
-  $('saidaValor').textContent = `${saidaMm} mm`;
-  $('saidaMenos').disabled = saidaMm <= 0; $('saidaMais').disabled = saidaMm >= 40;
-}
-function changeSaida(d){
-  saidaMm = Math.max(0, Math.min(40, saidaMm + d));
-  try{ localStorage.setItem(SAIDA_KEY, String(saidaMm)); }catch(e){}
-  showSaida(); log(`Saída da etiqueta: ${saidaMm} mm (f${paradaF()})`);
-}
-$('saidaMenos').onclick = () => changeSaida(-1);
-$('saidaMais').onclick = () => changeSaida(1);
-showSaida();
-
-if(!('usb' in navigator)){
-  const why = !window.isSecureContext
-    ? 'Esta página precisa ser aberta por um endereço seguro (https://) para falar com a impressora.'
-    : 'Abra esta página no Google Chrome do tablet. Este navegador não fala com impressoras USB.';
-  $('blocked').textContent = why; $('blocked').hidden = false;
-  $('btnConnect').disabled = true;
-  setStatus('erro', 'Este navegador não serve', why);
-  log('WebUSB indisponível. Contexto seguro: ' + window.isSecureContext);
-}else{
-  $('btnConnect').onclick = async () => {
-    try{
-      const dev = await navigator.usb.requestDevice({filters:[{vendorId: ARGOX_VENDOR}, {classCode: 7}]});
-      await connect(dev);
-    }catch(err){
-      if(err.name === 'NotFoundError'){ log('Lista fechada sem escolher.'); if(!printer) setStatus('off', 'Impressora não conectada', explain(err)); }
-      else { log('Erro: ' + err.name + ' ' + err.message); setStatus('erro', 'Não foi possível conectar', explain(err)); }
-    }
-  };
-  navigator.usb.addEventListener('connect', e => { log('Cabo ligado: ' + nameOf(e.device)); connect(e.device); });
-  navigator.usb.addEventListener('disconnect', e => {
-    if(printer && e.device === printer.dev){ printer = null; setStatus('off', 'Impressora desconectada', 'Ligue o cabo de novo.'); log('Cabo desligado.'); }
-  });
-  navigator.usb.getDevices().then(list => {
-    const dev = list.find(d => d.vendorId === ARGOX_VENDOR) || list[0];
-    if(dev){ log('Impressora já permitida antes, conectando…'); connect(dev); }
-  });
-}
-
-/* ---------- app instalável ---------- */
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(err => log('Modo app indisponível: ' + err.message));
-let installEvt = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('btnInstall').hidden = false; });
-$('btnInstall').onclick = async () => {
-  if(!installEvt) return;
-  installEvt.prompt();
-  await installEvt.userChoice;
-  installEvt = null; $('btnInstall').hidden = true;
-};
-addEventListener('appinstalled', () => { $('btnInstall').hidden = true; log('App instalado.'); });
-
-/* para conferência no PC */
-window.__teste = { bits, pcx, imageJob, textJob };
-</script>
+    <section class="card">
+      <h3>Modelos</h3>
+      <p class="muted" id="ajModelo">Usando o modelo padrão (30 × 22 mm).</p>
+      <label class="primary" for="fileModelos" style="display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;font-weight:600;cursor:pointer">Carregar modelos do PC…</label>
+      <input type="file" id="fileModelos" accept=".json,application/json" hidden>
+    </section>
+  </div>
+</dialog>
 </body>
 </html>
