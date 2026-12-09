@@ -110,17 +110,17 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     Ajustes
   </button>
+  <button id="btnInstall" type="button" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+    Instalar
+  </button>
 </header>
 
 <main class="work">
   <section class="card fields" aria-labelledby="hFields">
     <h2 id="hFields">O que vai na etiqueta</h2>
     <div class="models" id="models" hidden></div>
-    <div id="fieldList">
-      <label class="field"><span>Descrição</span><input class="up" value="CAMISA POLO"></label>
-      <label class="field"><span>Tamanho</span><input class="up" value="GG"></label>
-      <label class="field"><span>Referência</span><input class="up" value="1042"></label>
-    </div>
+    <div id="fieldList"></div>
   </section>
 
   <section class="card qty" aria-labelledby="hQty">
@@ -199,5 +199,7 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
     </section>
   </div>
 </dialog>
+<script src="argox.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
