@@ -1,7 +1,7 @@
 /* Guarda o app no tablet para abrir mesmo sem internet.
    Página: tenta a internet primeiro (pega a versão nova) e cai na cópia guardada se não houver rede.
    Arquivos fixos (ícones, manifesto): usa a cópia guardada. */
-const CACHE = 'etiquetas-v2';
+const CACHE = 'etiquetas-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
