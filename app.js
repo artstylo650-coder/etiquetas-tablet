@@ -9,22 +9,40 @@ const r1 = n => Math.round(n*10)/10;
 const fmt = n => String(r1(n)).replace('.', ',');
 const num = s => { const v = parseFloat(String(s).replace(',', '.')); return isFinite(v) ? v : null; };
 
-/* ---------- modelo padrão (o mesmo "Peça – 3 colunas" do PC) ---------- */
+/* ---------- modelo padrão "Peça – 3 colunas", com as medidas do rolo real ---------- */
+/* v2 (09/12/2026, paquímetro do usuário): etiqueta 32,3 mm, papel 110,8 mm. Vão de 3 mm pelas fotos (o paquímetro
+   deu 2,0, mas o passo impresso e as margens batem com 3). dx 2,6: na foto, a coluna 1 saiu 5,6 mm para a esquerda.
+   A cabeça tem 104 mm e o papel 110,8: os últimos ~5 mm da coluna 3 não imprimem. */
+const PADRAO_V = 2;
 let seq = 0; const uid = () => 'e' + (++seq) + Math.random().toString(36).slice(2, 6);
 const txt = o => Object.assign({id:uid(), type:'text', bind:'fixo', name:'', value:'', prefix:'', font:'Arial', size:10, bold:false, italic:false, upper:false, align:'left', valign:'top', fit:false, x:0, y:0, w:20, h:5}, o);
 const line = (x, y, len, dir, t=0.4) => ({id:uid(), type:'line', dir, t, x, y, w:dir==='h'?len:t, h:dir==='h'?t:len});
 function padrao(){
-  return { id:'m-3col', padrao:true, name:'Peça – 3 colunas', w:30, h:22, cols:3, gap:3, pw:100, gv:3, els:[
-    txt({x:1.5, y:1.5, w:27, h:4, bind:'campo', name:'Descrição', value:'CAMISA POLO', size:8, bold:true, align:'center', upper:true, fit:true}),
-    txt({x:1.5, y:6, w:27, h:9.5, bind:'campo', name:'Tamanho', value:'GG', size:28, bold:true, align:'center', valign:'middle', upper:true, fit:true}),
-    line(4, 16, 22, 'h', 0.3),
-    txt({x:1.5, y:16.8, w:27, h:4, bind:'campo', name:'Referência', prefix:'REF ', value:'1042', size:8, align:'center', upper:true, fit:true})
+  return { id:'m-3col', padrao:true, v:PADRAO_V, name:'Peça – 3 colunas', w:32.3, h:22, cols:3, gap:3, pw:110.8, gv:3, dx:2.6, dp:0, dy:0, els:[
+    txt({x:1.5, y:1.5, w:29.3, h:4, bind:'campo', name:'Descrição', value:'CAMISA POLO', size:8, bold:true, align:'center', upper:true, fit:true}),
+    txt({x:1.5, y:6, w:29.3, h:9.5, bind:'campo', name:'Tamanho', value:'GG', size:28, bold:true, align:'center', valign:'middle', upper:true, fit:true}),
+    line(5.15, 16, 22, 'h', 0.3),
+    txt({x:1.5, y:16.8, w:29.3, h:4, bind:'campo', name:'Referência', prefix:'REF ', value:'1042', size:8, align:'center', upper:true, fit:true})
   ]};
 }
 
 /* ---------- estado guardado no tablet ---------- */
+/* troca um modelo padrão antigo pelo novo, mantendo o que estava digitado em cada campo (pelo nome do campo) */
+function novoPadrao(velho, s){
+  const novo = padrao(), doCampo = m => m.els.filter(e => e.bind === 'campo');
+  const antes = (s.vals || {})[velho.id] || {}, depois = {};
+  doCampo(velho).forEach(e => { const n = doCampo(novo).find(x => x.name === e.name); if(n && antes[e.id] != null) depois[n.id] = antes[e.id]; });
+  s.vals = s.vals || {}; s.vals[novo.id] = depois;
+  return novo;
+}
 function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.models) && s.models.length) return s; }catch(e){}
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s && Array.isArray(s.models) && s.models.length){
+      s.models = s.models.map(m => m.padrao && (m.v || 1) < PADRAO_V ? novoPadrao(m, s) : m);
+      return s;
+    }
+  }catch(e){}
   return {models:[padrao()], cur:'m-3col', vals:{}, qty:{}, memory:{}};
 }
 let state = load();
@@ -127,9 +145,11 @@ function drawRow(canvas, m, perLabel, print){
   return canvas;
 }
 const drawModel = (canvas, m, vals, print) => drawRow(canvas, m, (ctx, i, x0, y0, d) => m.els.forEach(e => drawEl(ctx, e, vals, x0, y0, d)), print);
+/* moldura a 3 mm da borda: com erro de até 3 mm ela ainda cai em cima da etiqueta (no vão não imprime) */
+const MOLDURA = 3;
 const drawTest = (canvas, m) => drawRow(canvas, m, (ctx, i, x0, y0, d) => {
-  const t = Math.max(2, Math.round(0.3*d));
-  ctx.lineWidth = t; ctx.strokeRect(x0 + d + t/2, y0 + d + t/2, (m.w-2)*d - t, (m.h-2)*d - t);
+  const t = Math.max(2, Math.round(0.3*d)), k = MOLDURA*d;
+  ctx.lineWidth = t; ctx.strokeRect(x0 + k + t/2, y0 + k + t/2, (m.w - 2*MOLDURA)*d - t, (m.h - 2*MOLDURA)*d - t);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = `bold ${Math.round(Math.min(m.h*0.45, m.w*0.4)*d)}px Roboto, Arial, sans-serif`;
   ctx.fillText(String(i+1), x0 + m.w*d/2, y0 + m.h*d*0.45);
@@ -184,7 +204,6 @@ function render(){
     inp.addEventListener('keydown', ev => { if(ev.key !== 'Enter') return; ev.preventDefault(); const all = [...list.querySelectorAll('input')]; (all[i+1] || inp).focus(); if(!all[i+1]) inp.blur(); });
     list.appendChild(lab);
   });
-  $('defaultNotice').hidden = !m.padrao;
   setQty(state.qty[m.id] || cols(m)*10, false);
   redraw();
 }
@@ -267,9 +286,12 @@ $('btnTeste').onclick = () => {
   enviar(drawTest(document.createElement('canvas'), m), 1, $('btnTeste'), 'Teste de posição enviado. Meça e preencha as medidas.')
     .then(ok => { $('calRes').textContent = ok ? 'Teste enviado. Meça cada lado com a régua e preencha.' : $('result').textContent; });
 };
+/* lado que não apareceu (ex.: fim da coluna 3, fora da cabeça de 104 mm): como a moldura está a MOLDURA mm
+   das duas bordas, um lado + o outro = 2 × MOLDURA */
+const par = (a, b) => a != null && b == null ? [a, 2*MOLDURA - a] : a == null && b != null ? [2*MOLDURA - b, b] : [a, b];
 $('btnAplicar').onclick = () => {
   const m = pm(), g = id => num($(id).value);
-  const L1 = g('mL1'), R1 = g('mR1'), LN = g('mLN'), RN = g('mRN'), T = g('mT'), B = g('mB');
+  const [L1, R1] = par(g('mL1'), g('mR1')), [LN, RN] = par(g('mLN'), g('mRN')), [T, B] = par(g('mT'), g('mB'));
   if(L1 == null && R1 == null && T == null && B == null){ $('calRes').textContent = 'Preencha pelo menos esquerda e direita da coluna 1.'; return; }
   const msgs = [];
   if(L1 != null && R1 != null){
@@ -287,7 +309,11 @@ $('btnAplicar').onclick = () => {
   ['mL1','mR1','mLN','mRN','mT','mB'].forEach(id => $(id).value = '');
   $('calRes').textContent = msgs.length ? `Pronto: ${msgs.join(', ')}. Imprima o teste de novo para conferir.` : 'Já está centralizado, nada a corrigir.';
 };
-$('btnZerar').onclick = () => { const m = pm(); m.dx = 0; m.dy = 0; m.dp = 0; save(); $('calRes').textContent = 'Ajuste de posição zerado.'; };
+$('btnZerar').onclick = () => {
+  const m = pm(), base = m.padrao ? padrao() : {dx:0, dp:0, dy:0};
+  m.dx = base.dx; m.dy = base.dy; m.dp = base.dp; save();
+  $('calRes').textContent = m.padrao ? 'Ajuste de posição voltou ao inicial (medido na foto).' : 'Ajuste de posição zerado.';
+};
 
 $('fileModelos').onchange = e => {
   const f = e.target.files[0]; if(!f) return;

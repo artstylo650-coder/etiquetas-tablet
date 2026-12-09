@@ -79,7 +79,6 @@ h2{margin:0 0 14px;font-size:17px}
 
 /* ação */
 .action button.big{width:100%;min-height:64px;font-size:19px}
-.notice{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn-ink);font-size:15px}
 .result{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-weight:600;animation:aparece .2s ease}
 @keyframes aparece{from{opacity:0;transform:translateY(-4px)}}
 .result[data-s="ok"]{background:var(--ok-soft);color:var(--ok)}
@@ -145,7 +144,6 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
   </section>
 
   <section class="action">
-    <p class="notice" id="defaultNotice">Medidas padrão. Para sair alinhado, carregue os seus modelos do PC em Ajustes.</p>
     <button class="primary big" id="btnPrint" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/></svg>
       <span id="printText">Imprimir 30 etiquetas</span>
@@ -173,7 +171,7 @@ dialog::backdrop{background:rgba(6,14,26,.55)}
 
     <section class="card">
       <h3>Posição das colunas</h3>
-      <p class="muted">Imprima o teste. Ele sai com uma moldura a 1 mm da borda de cada etiqueta. Meça com a régua, em mm, a distância da borda da etiqueta até a moldura.</p>
+      <p class="muted">Imprima o teste. Ele sai com uma moldura a 3 mm da borda de cada etiqueta. Meça com a régua, em mm, a distância da borda da etiqueta até a moldura. Se um lado não aparecer, deixe vazio.</p>
       <button type="button" id="btnTeste">Imprimir teste de posição</button>
       <div class="meas">
         <fieldset><legend>Coluna 1</legend>
