@@ -112,7 +112,8 @@ function drawEl(ctx, e, vals, x0, y0, d){
 /* uma fileira: branco com desenho preto. print=true aplica o ajuste de posição */
 function drawRow(canvas, m, perLabel, print){
   const d = Argox.DOTS;
-  canvas.width = Math.round(pageW(m)*d); canvas.height = Math.round(m.h*d);
+  /* para imprimir, a imagem ocupa a cabeça inteira (104 mm): com o ajuste de posição a última coluna pode passar da largura do modelo */
+  canvas.width = print ? Argox.MAX_DOTS : Math.round(pageW(m)*d); canvas.height = Math.round(m.h*d);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
